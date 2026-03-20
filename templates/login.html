@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}登录 - 二次元论坛{% endblock %}
+
+{% block extra_css %}
+<style>
+.auth-container {
+    min-height: calc(100vh - 200px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    background: linear-gradient(135deg, #FFE4EC 0%, #E8F4FF 50%, #FFF5E6 100%);
+}
+
+.auth-card {
+    background: white;
+    border-radius: 30px;
+    padding: 50px;
+    width: 100%;
+    max-width: 450px;
+    box-shadow: 0 20px 60px rgba(255, 105, 180, 0.25);
+    animation: slideUp 0.5s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.auth-icon {
+    font-size: 4rem;
+    margin-bottom: 15px;
+}
+
+.auth-title {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #FF69B4;
+    margin-bottom: 10px;
+}
+
+.auth-subtitle {
+    color: #999;
+    font-size: 1rem;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-label {
+    display: block;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 8px;
+}
+
+.form-input {
+    width: 100%;
+    padding: 15px 20px;
+    border: 3px solid #FFE4EC;
+    border-radius: 15px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: #FFF5F8;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: #FF69B4;
+    box-shadow: 0 5px 20px rgba(255, 105, 180, 0.2);
+    background: white;
+}
+
+.form-input::placeholder {
+    color: #CCC;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 16px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-top: 10px;
+}
+
+.auth-links {
+    text-align: center;
+    margin-top: 25px;
+    padding-top: 25px;
+    border-top: 2px dashed #FFE4EC;
+}
+
+.auth-links a {
+    color: #FF69B4;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.auth-links a:hover {
+    color: #FF1493;
+    text-decoration: underline;
+}
+
+.divider {
+    display: flex;
+    align-items: center;
+    margin: 25px 0;
+    color: #CCC;
+}
+
+.divider::before,
+.divider::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(to right, transparent, #FFE4EC, transparent);
+}
+
+.divider span {
+    padding: 0 15px;
+    font-size: 0.9rem;
+}
+
+.demo-accounts {
+    background: #FFF5F8;
+    border-radius: 15px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.demo-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #FF69B4;
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+.demo-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+.demo-list li {
+    padding: 6px 0;
+    color: #666;
+    display: flex;
+    justify-content: space-between;
+}
+
+.demo-list li span:first-child {
+    font-weight: 600;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-icon">🌸</div>
+            <h1 class="auth-title">欢迎回来</h1>
+            <p class="auth-subtitle">登录你的账号，开始探索二次元世界</p>
+        </div>
+
+        <form method="POST">
+            <div class="form-group">
+                <label class="form-label">👤 用户名</label>
+                <input type="text" name="username" class="form-input" placeholder="请输入用户名" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">🔒 密码</label>
+                <input type="password" name="password" class="form-input" placeholder="请输入密码" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary submit-btn">
+                🚀 登录
+            </button>
+        </form>
+
+        <div class="auth-links">
+            <p>还没有账号？<a href="{{ url_for('register') }}">立即注册</a></p>
+            <p><a href="{{ url_for('index') }}">返回首页</a></p>
+        </div>
+
+        <div class="demo-accounts">
+            <div class="demo-title">🎀 测试账号</div>
+            <ul class="demo-list">
+                <li><span>管理员</span><span>admin / admin123</span></li>
+                <li><span>超级管理员</span><span>superadmin / superadmin123</span></li>
+                <li><span>普通用户</span><span>testuser / test123</span></li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

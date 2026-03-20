@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}二次元论坛{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="logo">
+                <span class="logo-icon">🌸</span>
+                <span class="logo-text">二次元论坛</span>
+            </a>
+            
+            <div class="nav-links">
+                <a href="{{ url_for('index') }}" class="nav-link">🏠 首页</a>
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('new_post') }}" class="nav-link">✨ 发帖</a>
+                    {% if current_user.role in ['admin', 'superadmin'] %}
+                        <a href="{{ url_for('admin_panel') }}" class="nav-link">⚙️ 管理后台</a>
+                    {% endif %}
+                    {% if current_user.role == 'superadmin' %}
+                        <a href="{{ url_for('superadmin_panel') }}" class="nav-link">👑 超级管理</a>
+                    {% endif %}
+                {% endif %}
+            </div>
+            
+            <div class="nav-user">
+                {% if current_user.is_authenticated %}
+                    <div class="user-info">
+                        <img src="{{ current_user.avatar }}" alt="头像" class="avatar">
+                        <span class="username">{{ current_user.username }}</span>
+                        {% if current_user.role == 'superadmin' %}
+                            <span class="role-badge superadmin">👑</span>
+                        {% elif current_user.role == 'admin' %}
+                            <span class="role-badge admin">⚔️</span>
+                        {% endif %}
+                    </div>
+                    <a href="{{ url_for('logout') }}" class="btn btn-logout">退出</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="btn btn-login">登录</a>
+                    <a href="{{ url_for('register') }}" class="btn btn-register">注册</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- 消息提示 -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">
+                        <span class="flash-icon">
+                            {% if category == 'success' %}✅{% elif category == 'error' %}❌{% else %}ℹ️{% endif %}
+                        </span>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- 主要内容 -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>🎀 二次元论坛 - 让热爱相遇</p>
+            <p class="copyright">© 2024 Anime Forum. Made with 💖</p>
+        </div>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

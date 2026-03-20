@@ -1,0 +1,444 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 二次元论坛{% endblock %}
+
+{% block extra_css %}
+<style>
+.hero-section {
+    background: linear-gradient(135deg, #FFE4EC 0%, #E8F4FF 50%, #FFF5E6 100%);
+    padding: 60px 20px;
+    text-align: center;
+    border-radius: 0 0 50px 50px;
+    margin-bottom: 40px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,182,193,0.3) 0%, transparent 70%);
+    animation: float 15s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(30px, 30px); }
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.hero-title {
+    font-size: 3rem;
+    font-weight: 800;
+    color: #FF69B4;
+    text-shadow: 3px 3px 0 #FFF, 5px 5px 0 #FFB6C1;
+    margin-bottom: 15px;
+    animation: bounce 2s ease-in-out infinite;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+.hero-subtitle {
+    font-size: 1.3rem;
+    color: #888;
+    margin-bottom: 30px;
+}
+
+.floating-elements {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+.floating-element {
+    position: absolute;
+    font-size: 2rem;
+    animation: float-around 4s ease-in-out infinite;
+}
+
+.floating-element:nth-child(1) { top: 20%; left: 10%; animation-delay: 0s; }
+.floating-element:nth-child(2) { top: 30%; right: 15%; animation-delay: 1s; }
+.floating-element:nth-child(3) { bottom: 20%; left: 20%; animation-delay: 2s; }
+.floating-element:nth-child(4) { bottom: 30%; right: 10%; animation-delay: 3s; }
+
+@keyframes float-around {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-20px) rotate(10deg); }
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.forum-layout {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 30px;
+    margin-bottom: 40px;
+}
+
+.sidebar {
+    background: white;
+    border-radius: 25px;
+    padding: 25px;
+    box-shadow: 0 10px 40px rgba(255, 105, 180, 0.15);
+    height: fit-content;
+    position: sticky;
+    top: 100px;
+}
+
+.sidebar-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #FF69B4;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 3px dashed #FFB6C1;
+}
+
+.category-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.category-item {
+    margin-bottom: 12px;
+}
+
+.category-link {
+    display: flex;
+    align-items: center;
+    padding: 12px 15px;
+    border-radius: 15px;
+    text-decoration: none;
+    color: #666;
+    transition: all 0.3s ease;
+    font-weight: 600;
+}
+
+.category-link:hover {
+    transform: translateX(5px);
+    box-shadow: 0 5px 15px rgba(255, 105, 180, 0.2);
+}
+
+.category-link.active {
+    background: linear-gradient(135deg, #FF69B4, #FFB6C1);
+    color: white;
+}
+
+.category-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.posts-section {
+    background: white;
+    border-radius: 25px;
+    padding: 30px;
+    box-shadow: 0 10px 40px rgba(255, 105, 180, 0.15);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.post-card {
+    background: linear-gradient(135deg, #FFF5F8 0%, #F0F8FF 100%);
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    cursor: pointer;
+}
+
+.post-card:hover {
+    transform: translateY(-5px);
+    border-color: #FF69B4;
+    box-shadow: 0 15px 40px rgba(255, 105, 180, 0.2);
+}
+
+.post-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 15px;
+}
+
+.post-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #333;
+    margin: 0;
+    flex: 1;
+}
+
+.post-title a {
+    text-decoration: none;
+    color: inherit;
+}
+
+.post-title a:hover {
+    color: #FF69B4;
+}
+
+.post-meta {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 2px dashed #FFE4EC;
+}
+
+.post-author {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.author-avatar {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #FFB6C1;
+}
+
+.author-name {
+    font-weight: 600;
+    color: #666;
+}
+
+.post-info {
+    display: flex;
+    gap: 20px;
+    color: #999;
+    font-size: 0.9rem;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.post-category {
+    display: inline-block;
+    padding: 6px 15px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: white;
+    margin-bottom: 10px;
+}
+
+.post-content-preview {
+    color: #666;
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #999;
+}
+
+.empty-icon {
+    font-size: 4rem;
+    margin-bottom: 20px;
+}
+
+.empty-text {
+    font-size: 1.2rem;
+}
+
+.stats-bar {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    padding: 30px;
+    background: linear-gradient(135deg, #FF69B4, #FFB6C1);
+    border-radius: 25px;
+    margin-top: 40px;
+}
+
+.stat-item {
+    text-align: center;
+    color: white;
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 800;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+}
+
+.stat-label {
+    font-size: 1rem;
+    opacity: 0.9;
+}
+
+@media (max-width: 768px) {
+    .forum-layout {
+        grid-template-columns: 1fr;
+    }
+    
+    .sidebar {
+        position: static;
+    }
+    
+    .hero-title {
+        font-size: 2rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero区域 -->
+<div class="hero-section">
+    <div class="floating-elements">
+        <span class="floating-element">🎀</span>
+        <span class="floating-element">🌸</span>
+        <span class="floating-element">⭐</span>
+        <span class="floating-element">💖</span>
+    </div>
+    <div class="hero-content">
+        <h1 class="hero-title">欢迎来到二次元论坛</h1>
+        <p class="hero-subtitle">在这里遇见同好，分享你的热爱！</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="forum-layout">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <h3 class="sidebar-title">📂 版块分类</h3>
+            <ul class="category-list">
+                <li class="category-item">
+                    <a href="{{ url_for('index') }}" class="category-link active">
+                        <span class="category-dot" style="background: #FF69B4;"></span>
+                        全部帖子
+                    </a>
+                </li>
+                {% for category in categories %}
+                <li class="category-item">
+                    <a href="{{ url_for('index') }}?category={{ category.name }}" class="category-link">
+                        <span class="category-dot" style="background: {{ category.color }};"></span>
+                        {{ category.name }}
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </aside>
+
+        <!-- 帖子列表 -->
+        <section class="posts-section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <span>📝</span> 最新帖子
+                </h2>
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('new_post') }}" class="btn btn-primary">
+                    ✨ 发布帖子
+                </a>
+                {% endif %}
+            </div>
+
+            {% if posts %}
+                {% for post in posts %}
+                <div class="post-card" onclick="window.location.href='{{ url_for('view_post', post_id=post.id) }}'">
+                    <div class="post-header">
+                        <span class="post-category" style="background: {{ post.category.color if post.category else '#FF69B4' }}">
+                            {{ post.category.name if post.category else '综合' }}
+                        </span>
+                    </div>
+                    <h3 class="post-title">
+                        <a href="{{ url_for('view_post', post_id=post.id) }}">{{ post.title }}</a>
+                    </h3>
+                    <p class="post-content-preview">{{ post.content }}</p>
+                    <div class="post-meta">
+                        <div class="post-author">
+                            <img src="{{ post.author.avatar }}" alt="{{ post.author.username }}" class="author-avatar">
+                            <span class="author-name">{{ post.author.username }}</span>
+                        </div>
+                        <div class="post-info">
+                            <span class="info-item">👁️ {{ post.view_count }}</span>
+                            <span class="info-item">💬 {{ post.comments|length }}</span>
+                            <span class="info-item">📅 {{ post.created_at.strftime('%Y-%m-%d') }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">🌸</div>
+                <p class="empty-text">还没有帖子，快来发布第一个吧！</p>
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('new_post') }}" class="btn btn-primary" style="margin-top: 20px;">
+                    ✨ 发布帖子
+                </a>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="btn btn-primary" style="margin-top: 20px;">
+                    登录后发帖
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </section>
+    </div>
+
+    <!-- 统计信息 -->
+    <div class="stats-bar">
+        <div class="stat-item">
+            <div class="stat-number">{{ stats.total_users }}</div>
+            <div class="stat-label">👥 注册用户</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">{{ stats.total_posts }}</div>
+            <div class="stat-label">📝 帖子总数</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">{{ stats.total_comments }}</div>
+            <div class="stat-label">💬 评论总数</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

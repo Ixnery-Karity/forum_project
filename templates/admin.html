@@ -1,0 +1,447 @@
+{% extends "base.html" %}
+
+{% block title %}管理后台 - 二次元论坛{% endblock %}
+
+{% block extra_css %}
+<style>
+.admin-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 30px 20px;
+}
+
+.admin-header {
+    background: linear-gradient(135deg, #FF69B4, #FFB6C1);
+    border-radius: 30px;
+    padding: 40px;
+    color: white;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.admin-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.admin-subtitle {
+    font-size: 1.1rem;
+    opacity: 0.9;
+}
+
+.admin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.admin-card {
+    background: white;
+    border-radius: 25px;
+    padding: 30px;
+    box-shadow: 0 10px 40px rgba(255, 105, 180, 0.15);
+    transition: all 0.3s ease;
+}
+
+.admin-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 50px rgba(255, 105, 180, 0.25);
+}
+
+.card-icon {
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+}
+
+.card-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 10px;
+}
+
+.data-table th {
+    text-align: left;
+    padding: 12px 15px;
+    color: #999;
+    font-weight: 600;
+    font-size: 0.9rem;
+    border-bottom: 2px solid #FFE4EC;
+}
+
+.data-table td {
+    padding: 15px;
+    background: #FFF5F8;
+    vertical-align: middle;
+}
+
+.data-table tr td:first-child {
+    border-radius: 15px 0 0 15px;
+}
+
+.data-table tr td:last-child {
+    border-radius: 0 15px 15px 0;
+}
+
+.data-table tr:hover td {
+    background: #FFE4EC;
+}
+
+.table-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 3px solid #FFB6C1;
+}
+
+.user-name {
+    font-weight: 600;
+    color: #333;
+}
+
+.role-badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 15px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.role-superadmin {
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    color: white;
+}
+
+.role-admin {
+    background: linear-gradient(135deg, #87CEEB, #4169E1);
+    color: white;
+}
+
+.role-user {
+    background: linear-gradient(135deg, #98FB98, #32CD32);
+    color: white;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 15px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: #E8F4FF;
+    color: #4169E1;
+}
+
+.action-btn {
+    padding: 8px 15px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-right: 5px;
+}
+
+.btn-delete {
+    background: #FF6B6B;
+    color: white;
+}
+
+.btn-delete:hover {
+    background: #FF5252;
+}
+
+.btn-view {
+    background: #FF69B4;
+    color: white;
+}
+
+.btn-view:hover {
+    background: #FF1493;
+}
+
+.section-card {
+    background: white;
+    border-radius: 25px;
+    padding: 30px;
+    box-shadow: 0 10px 40px rgba(255, 105, 180, 0.15);
+    margin-bottom: 25px;
+}
+
+.add-category-form {
+    background: linear-gradient(135deg, #FFF5F8 0%, #F0F8FF 100%);
+    border-radius: 20px;
+    padding: 25px;
+    margin-top: 20px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 150px 1fr;
+    gap: 15px;
+    align-items: end;
+}
+
+.color-input {
+    width: 50px;
+    height: 45px;
+    border: 3px solid #FFE4EC;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px;
+    color: #999;
+}
+
+@media (max-width: 768px) {
+    .admin-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .data-table {
+        font-size: 0.9rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <!-- 管理员头部 -->
+    <div class="admin-header">
+        <h1 class="admin-title">⚙️ 管理后台</h1>
+        <p class="admin-subtitle">欢迎回来，{{ current_user.username }}！</p>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="admin-grid">
+        <div class="admin-card">
+            <div class="card-icon">👥</div>
+            <div class="card-title">用户管理</div>
+            <p>管理论坛用户，查看用户信息</p>
+            <a href="#users-section" class="btn btn-primary" style="margin-top: 15px;">查看用户</a>
+        </div>
+        <div class="admin-card">
+            <div class="card-icon">📝</div>
+            <div class="card-title">帖子管理</div>
+            <p>管理论坛帖子，删除违规内容</p>
+            <a href="#posts-section" class="btn btn-primary" style="margin-top: 15px;">查看帖子</a>
+        </div>
+        <div class="admin-card">
+            <div class="card-icon">💬</div>
+            <div class="card-title">评论管理</div>
+            <p>管理用户评论，维护社区秩序</p>
+            <a href="#comments-section" class="btn btn-primary" style="margin-top: 15px;">查看评论</a>
+        </div>
+    </div>
+
+    <!-- 用户管理 -->
+    <div class="section-card" id="users-section">
+        <h2 class="card-title">
+            <span>👥</span> 用户列表
+        </h2>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>用户</th>
+                    <th>邮箱</th>
+                    <th>角色</th>
+                    <th>注册时间</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>
+                        <div class="table-user">
+                            <img src="{{ user.avatar }}" alt="{{ user.username }}" class="user-avatar">
+                            <span class="user-name">{{ user.username }}</span>
+                        </div>
+                    </td>
+                    <td>{{ user.email }}</td>
+                    <td>
+                        <span class="role-badge role-{{ user.role }}">
+                            {% if user.role == 'superadmin' %}👑 超级管理员
+                            {% elif user.role == 'admin' %}⚔️ 管理员
+                            {% else %}🎀 用户{% endif %}
+                        </span>
+                    </td>
+                    <td>{{ user.created_at.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        {% if current_user.role == 'superadmin' and user.role != 'superadmin' %}
+                        <form method="POST" action="{{ url_for('delete_user', user_id=user.id) }}" style="display: inline;">
+                            <button type="submit" class="action-btn btn-delete" onclick="return confirm('确定要删除用户 {{ user.username }} 吗？')">
+                                🗑️ 删除
+                            </button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 帖子管理 -->
+    <div class="section-card" id="posts-section">
+        <h2 class="card-title">
+            <span>📝</span> 帖子列表
+        </h2>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>标题</th>
+                    <th>作者</th>
+                    <th>分类</th>
+                    <th>浏览</th>
+                    <th>发布时间</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for post in posts %}
+                <tr>
+                    <td>
+                        <a href="{{ url_for('view_post', post_id=post.id) }}" target="_blank" style="color: #FF69B4; font-weight: 600;">
+                            {{ post.title }}
+                        </a>
+                    </td>
+                    <td>{{ post.author.username }}</td>
+                    <td>{{ post.category.name if post.category else '综合' }}</td>
+                    <td>{{ post.view_count }}</td>
+                    <td>{{ post.created_at.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('delete_post', post_id=post.id) }}" style="display: inline;">
+                            <button type="submit" class="action-btn btn-delete" onclick="return confirm('确定要删除这篇帖子吗？')">
+                                🗑️ 删除
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 评论管理 -->
+    <div class="section-card" id="comments-section">
+        <h2 class="card-title">
+            <span>💬</span> 评论列表
+        </h2>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>评论内容</th>
+                    <th>作者</th>
+                    <th>帖子</th>
+                    <th>发布时间</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for comment in comments %}
+                <tr>
+                    <td>{{ comment.content[:50] }}{% if comment.content|length > 50 %}...{% endif %}</td>
+                    <td>{{ comment.author.username }}</td>
+                    <td>
+                        <a href="{{ url_for('view_post', post_id=comment.post_id) }}" target="_blank" style="color: #FF69B4;">
+                            查看帖子
+                        </a>
+                    </td>
+                    <td>{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('delete_comment', comment_id=comment.id) }}" style="display: inline;">
+                            <button type="submit" class="action-btn btn-delete" onclick="return confirm('确定要删除这条评论吗？')">
+                                🗑️ 删除
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 分类管理 -->
+    <div class="section-card">
+        <h2 class="card-title">
+            <span>📂</span> 分类管理
+        </h2>
+        
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>分类名称</th>
+                    <th>描述</th>
+                    <th>颜色</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for category in categories %}
+                <tr>
+                    <td>
+                        <span class="category-dot" style="background: {{ category.color }}; display: inline-block; width: 15px; height: 15px; border-radius: 50%; margin-right: 10px;"></span>
+                        {{ category.name }}
+                    </td>
+                    <td>{{ category.description or '暂无描述' }}</td>
+                    <td>
+                        <span style="display: inline-block; width: 30px; height: 30px; border-radius: 8px; background: {{ category.color }};"></span>
+                    </td>
+                    <td>-</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="add-category-form">
+            <h3 style="color: #FF69B4; margin-bottom: 15px;">➕ 添加新分类</h3>
+            <form method="POST" action="{{ url_for('add_category') }}">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">分类名称</label>
+                        <input type="text" name="name" class="form-input" placeholder="例如：绘画" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">描述</label>
+                        <input type="text" name="description" class="form-input" placeholder="分类描述">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">颜色</label>
+                        <input type="color" name="color" class="color-input" value="#FF69B4">
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">➕ 添加</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

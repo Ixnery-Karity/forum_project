@@ -1,0 +1,367 @@
+{% extends "base.html" %}
+
+{% block title %}{{ post.title }} - 二次元论坛{% endblock %}
+
+{% block extra_css %}
+<style>
+.post-detail-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 30px 20px;
+}
+
+.post-detail-card {
+    background: white;
+    border-radius: 30px;
+    padding: 40px;
+    box-shadow: 0 15px 50px rgba(255, 105, 180, 0.2);
+    margin-bottom: 30px;
+}
+
+.post-category-badge {
+    display: inline-block;
+    padding: 8px 20px;
+    border-radius: 25px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: white;
+    margin-bottom: 20px;
+}
+
+.post-detail-title {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #333;
+    margin-bottom: 25px;
+    line-height: 1.4;
+}
+
+.post-detail-meta {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 0;
+    border-bottom: 3px dashed #FFE4EC;
+    margin-bottom: 25px;
+}
+
+.author-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.author-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 4px solid #FFB6C1;
+}
+
+.author-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.author-name {
+    font-weight: 700;
+    color: #333;
+    font-size: 1.1rem;
+}
+
+.author-role {
+    font-size: 0.85rem;
+    color: #999;
+}
+
+.post-date {
+    color: #999;
+    font-size: 0.9rem;
+}
+
+.post-stats {
+    display: flex;
+    gap: 20px;
+    margin-left: auto;
+    color: #999;
+}
+
+.post-content {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: #555;
+    padding: 20px 0;
+    min-height: 200px;
+}
+
+.post-actions {
+    display: flex;
+    gap: 15px;
+    padding-top: 20px;
+    border-top: 3px dashed #FFE4EC;
+    margin-top: 20px;
+}
+
+/* 评论区域 */
+.comments-section {
+    background: white;
+    border-radius: 30px;
+    padding: 40px;
+    box-shadow: 0 15px 50px rgba(255, 105, 180, 0.2);
+}
+
+.comments-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 3px dashed #FFE4EC;
+}
+
+.comments-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #333;
+}
+
+.comments-count {
+    background: #FF69B4;
+    color: white;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+.comment-form {
+    background: linear-gradient(135deg, #FFF5F8 0%, #F0F8FF 100%);
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 30px;
+}
+
+.comment-form-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #FF69B4;
+    margin-bottom: 15px;
+}
+
+.comment-textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 15px;
+    border: 3px solid #FFE4EC;
+    border-radius: 15px;
+    font-size: 1rem;
+    font-family: inherit;
+    resize: vertical;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.comment-textarea:focus {
+    outline: none;
+    border-color: #FF69B4;
+    box-shadow: 0 5px 20px rgba(255, 105, 180, 0.2);
+}
+
+.comment-submit {
+    margin-top: 15px;
+}
+
+.comment-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.comment-item {
+    background: linear-gradient(135deg, #FFF5F8 0%, #F0F8FF 100%);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 15px;
+    transition: all 0.3s ease;
+}
+
+.comment-item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 5px 20px rgba(255, 105, 180, 0.15);
+}
+
+.comment-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.comment-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 3px solid #FFB6C1;
+}
+
+.comment-author {
+    font-weight: 700;
+    color: #333;
+}
+
+.comment-date {
+    color: #999;
+    font-size: 0.85rem;
+    margin-left: auto;
+}
+
+.comment-content {
+    color: #555;
+    line-height: 1.6;
+    padding: 10px 0;
+}
+
+.no-comments {
+    text-align: center;
+    padding: 40px;
+    color: #999;
+}
+
+.no-comments-icon {
+    font-size: 3rem;
+    margin-bottom: 15px;
+}
+
+.login-prompt {
+    text-align: center;
+    padding: 30px;
+    background: linear-gradient(135deg, #FFF5F8 0%, #F0F8FF 100%);
+    border-radius: 20px;
+    margin-bottom: 30px;
+}
+
+.login-prompt a {
+    color: #FF69B4;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.login-prompt a:hover {
+    text-decoration: underline;
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #FF69B4;
+    text-decoration: none;
+    font-weight: 600;
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+}
+
+.back-link:hover {
+    transform: translateX(-5px);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="post-detail-container">
+    <a href="{{ url_for('index') }}" class="back-link">
+        ← 返回首页
+    </a>
+
+    <!-- 帖子内容 -->
+    <article class="post-detail-card">
+        <span class="post-category-badge" style="background: {{ post.category.color if post.category else '#FF69B4' }}">
+            {{ post.category.name if post.category else '综合' }}
+        </span>
+        
+        <h1 class="post-detail-title">{{ post.title }}</h1>
+        
+        <div class="post-detail-meta">
+            <div class="author-info">
+                <img src="{{ post.author.avatar }}" alt="{{ post.author.username }}" class="author-avatar">
+                <div class="author-details">
+                    <span class="author-name">{{ post.author.username }}</span>
+                    <span class="author-role">
+                        {% if post.author.role == 'superadmin' %}👑 超级管理员
+                        {% elif post.author.role == 'admin' %}⚔️ 管理员
+                        {% else %}🎀 用户{% endif %}
+                    </span>
+                </div>
+            </div>
+            <span class="post-date">📅 {{ post.created_at.strftime('%Y年%m月%d日 %H:%M') }}</span>
+            <div class="post-stats">
+                <span>👁️ {{ post.view_count }}</span>
+                <span>💬 {{ post.comments|length }}</span>
+            </div>
+        </div>
+        
+        <div class="post-content">
+            {{ post.content }}
+        </div>
+        
+        <div class="post-actions">
+            {% if current_user.is_authenticated %}
+            <button class="btn btn-primary" onclick="document.getElementById('comment-form').scrollIntoView({behavior: 'smooth'})">
+                💬 评论
+            </button>
+            {% endif %}
+            <button class="btn btn-secondary" onclick="window.history.back()">
+                🔙 返回
+            </button>
+        </div>
+    </article>
+
+    <!-- 评论区域 -->
+    <section class="comments-section">
+        <div class="comments-header">
+            <h2 class="comments-title">💬 评论</h2>
+            <span class="comments-count">{{ post.comments|length }}</span>
+        </div>
+
+        {% if current_user.is_authenticated %}
+        <form method="POST" action="{{ url_for('add_comment', post_id=post.id) }}" class="comment-form" id="comment-form">
+            <h3 class="comment-form-title">发表评论</h3>
+            <textarea name="content" class="comment-textarea" placeholder="写下你的评论..." required></textarea>
+            <div class="comment-submit">
+                <button type="submit" class="btn btn-primary">🚀 提交评论</button>
+            </div>
+        </form>
+        {% else %}
+        <div class="login-prompt">
+            <p>登录后即可参与评论</p>
+            <a href="{{ url_for('login') }}">点击登录</a> | <a href="{{ url_for('register') }}">立即注册</a>
+        </div>
+        {% endif %}
+
+        {% if comments %}
+        <ul class="comment-list">
+            {% for comment in comments %}
+            <li class="comment-item">
+                <div class="comment-header">
+                    <img src="{{ comment.author.avatar }}" alt="{{ comment.author.username }}" class="comment-avatar">
+                    <span class="comment-author">
+                        {{ comment.author.username }}
+                        {% if comment.author.role == 'superadmin' %}👑
+                        {% elif comment.author.role == 'admin' %}⚔️{% endif %}
+                    </span>
+                    <span class="comment-date">{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                </div>
+                <div class="comment-content">
+                    {{ comment.content }}
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="no-comments">
+            <div class="no-comments-icon">💭</div>
+            <p>暂无评论，快来抢沙发吧！</p>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
